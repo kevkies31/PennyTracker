@@ -40,6 +40,13 @@ out. Google sign-in must be completed manually by the account holder.
 This update does not move existing records or create separate account data.
 Expense shortcuts saved on a device remain local to that browser.
 
+## Page motion
+
+All five pages use brief CSS entrance animations, with matching tab and dialog
+transitions. Device reduced-motion preferences disable animations and transitions.
+There is no animation library, polling, or extra request involved. Motion does
+not reduce Firestore reads or writes; the application remains a static site.
+
 Firebase setup references:
 - https://firebase.google.com/docs/auth/web/google-signin
 - https://firebase.google.com/docs/auth/faq-and-troubleshooting

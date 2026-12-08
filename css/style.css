@@ -1415,3 +1415,59 @@ html[data-auth-pending] .auth-loading { display: grid; justify-items: center; al
   .page-allowance .top-up-fields { grid-template-columns: 1fr; }
   .allowance-overview .next-allowance { align-items: flex-start; }
 }
+
+/* Short, one-time entrances. No navigation delays or animation scripts. */
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes surface-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes fade-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .main-wrapper,
+  .login-card {
+    animation: page-enter 220ms ease-out both;
+  }
+
+  .allowance-tab-panel:not([hidden]),
+  .modal-dialog {
+    animation: surface-enter 170ms ease-out both;
+  }
+
+  .modal-overlay:not([hidden]),
+  .status-banner:not([hidden]) {
+    animation: fade-enter 150ms ease-out both;
+  }
+
+  .btn,
+  .google-sign-in {
+    transition: transform 120ms ease-out, background-color 150ms ease-out,
+      border-color 150ms ease-out, color 150ms ease-out;
+  }
+
+  .btn:active:not(:disabled),
+  .google-sign-in:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .allowance-tab {
+    transition: color 150ms ease-out, border-color 150ms ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
