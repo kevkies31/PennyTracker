@@ -1,6 +1,8 @@
 export const ALLOWED_EMAILS = [
   "mandeelegasann@gmail.com",
-  "sungjinwoo095@gmail.com"
+  "sungjinwoo095@gmail.com",
+  "axceljordan23@gmail.com",
+  "yhaponantonvincent@gmail.com"
 ];
 
 export function isApprovedAccount(claims) {

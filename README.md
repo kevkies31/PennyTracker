@@ -2,11 +2,13 @@ python -m http.server 8080
 
 ## Google sign-in setup
 
-PennyTracker uses Google sign-in. These two accounts share the existing expenses
+PennyTracker uses Google sign-in. These four accounts share the existing expenses
 and allowances:
 
 - mandeelegasann@gmail.com
 - sungjinwoo095@gmail.com
+- axceljordan23@gmail.com
+- yhaponantonvincent@gmail.com
 
 In Firebase Console, select the existing `pennytracker-a5031` project:
 

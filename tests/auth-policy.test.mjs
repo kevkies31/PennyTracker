@@ -5,7 +5,7 @@ import { ALLOWED_EMAILS, isApprovedAccount, safeReturnPath } from "../js/auth-po
 
 const claims = email => ({ email, email_verified: true, firebase: { sign_in_provider: "google.com" } });
 
-test("only the two approved verified Google accounts pass", () => {
+test("only approved verified Google accounts pass", () => {
   for (const email of ALLOWED_EMAILS) assert.equal(isApprovedAccount(claims(email)), true);
   assert.equal(isApprovedAccount(claims("someone@gmail.com")), false);
   assert.equal(isApprovedAccount(claims("mandeelegasann@gmail.com.evil.example")), false);
