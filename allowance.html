@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-auth-pending>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="page-allowance">
+  <div id="auth-loading" class="auth-loading" role="status"><p>Checking sign-in?</p></div>
+  <noscript>Enable JavaScript to sign in to PennyTracker.</noscript>
   <div class="app-layout">
     <!-- Mobile Sidebar Backdrop -->
     <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
@@ -98,98 +100,107 @@
           </button>
           <div>
             <h1 class="page-title">Allowance</h1>
-            <p class="page-description">Set your allowance and compare it with your spending.</p>
+            <p class="page-description">Track your allowance and set money aside.</p>
           </div>
         </div>
 
         <div class="header-actions">
           <time id="current-date" class="current-date"></time>
-          <a href="index.html" class="btn btn-secondary">Back to Dashboard</a>
+          <a href="index.html" class="btn btn-secondary">Dashboard</a>
         </div>
       </header>
 
       <main class="main-content">
         <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
 
-        <!-- Financial Summary Cards -->
+<div class="allowance-overview"><div class="allowance-overview-main">
         <section class="summary-section" aria-label="Spending plan">
  <article class="summary-card balance-summary"><div class="card-header"><span class="card-label">Available to spend</span><span id="budget-period" class="badge badge-neutral">Not set</span></div><p id="available-balance" class="card-value">₱0.00</p><p id="budget-detail" class="card-meta">Allowance minus spending and reserves</p></article>
  <article class="summary-card"><div class="card-header"><span class="card-label">Remaining</span></div><p id="remaining-balance" class="card-value">₱0.00</p><p class="card-meta">Before money set aside</p></article>
  <article class="summary-card"><div class="card-header"><span class="card-label">Reserved</span></div><p id="reserved-balance" class="card-value">₱0.00</p><p id="reserve-detail" class="card-meta">No money set aside</p></article>
  </section>
  <section id="allowance-tracker" class="allowance-tracker" aria-label="Allowance tracking"><p class="tracker-caption">Loading allowance…</p></section>
-        <section id="next-allowance" class="next-allowance" aria-label="Next allowance"><p class="tracker-caption">Loading next allowance date…</p></section>
+        
 
+</div><section id="next-allowance" class="next-allowance" aria-label="Next allowance"><p class="tracker-caption">Loading next allowance date…</p></section></div>
+<div class="allowance-tabs" role="tablist" aria-label="Allowance sections"><button type="button" id="tab-received" class="allowance-tab" role="tab" aria-selected="true" aria-controls="section-received" tabindex="0" data-allowance-tab="received">Received</button><button type="button" id="tab-plan" class="allowance-tab" role="tab" aria-selected="false" aria-controls="section-plan" tabindex="-1" data-allowance-tab="plan">Set aside</button><button type="button" id="tab-closeout" class="allowance-tab" role="tab" aria-selected="false" aria-controls="section-closeout" tabindex="-1" data-allowance-tab="closeout">Close period</button><button type="button" id="tab-settings" class="allowance-tab" role="tab" aria-selected="false" aria-controls="section-settings" tabindex="-1" data-allowance-tab="settings">Settings</button></div>
+<section id="section-received" class="allowance-tab-panel" role="tabpanel" aria-labelledby="tab-received">
         <section class="panel top-up-panel" aria-labelledby="top-up-title">
-          <div class="panel-header"><div><h2 id="top-up-title" class="panel-title">Money received</h2><p id="top-up-context" class="panel-subtitle">Add extra money to your active allowance.</p></div></div>
+          <div class="panel-header"><div><h2 id="top-up-title" class="panel-title">Add money</h2><p id="top-up-context" class="panel-subtitle">Add extra money to your active allowance.</p></div></div>
           <div class="panel-body">
             <form id="top-up-form">
               <fieldset id="top-up-fields" class="top-up-fields" disabled>
                 <legend class="sr-only">Record an allowance top-up</legend>
                 <label class="form-group" for="top-up-amount"><span class="form-label">Amount (₱)</span><input id="top-up-amount" class="form-control" type="number" min="0.01" step="0.01" inputmode="decimal" required placeholder="0.00"></label>
                 <label class="form-group" for="top-up-date"><span class="form-label">Received on</span><input id="top-up-date" class="form-control" type="date" required></label>
-                <label class="form-group" for="top-up-notes"><span class="form-label">From / note <span class="optional-mark">(optional)</span></span><input id="top-up-notes" class="form-control" maxlength="120" placeholder="e.g., Extra allowance from parents"></label>
-                <button id="top-up-submit" class="btn btn-primary" type="submit">Add top-up</button>
+                <label class="form-group" for="top-up-notes"><span class="form-label">Note <span class="optional-mark">(optional)</span></span><input id="top-up-notes" class="form-control" maxlength="120" placeholder="e.g., From parents"></label>
+                <button id="top-up-submit" class="btn btn-primary" type="submit">Add money</button>
               </fieldset>
               <p id="top-up-status" class="tracker-caption" role="status" aria-live="polite"></p>
             </form>
-            <h3 class="top-up-history-title">Top-ups this period</h3>
+            <h3 class="top-up-history-title">Received this period</h3>
             <div id="top-up-history"></div>
           </div>
         </section>
 
+</section>
+<section id="section-plan" class="allowance-tab-panel" role="tabpanel" aria-labelledby="tab-plan" hidden>
         <div class="planning-grid">
           <section class="panel" aria-labelledby="reserve-title">
-            <div class="panel-header"><div><h2 id="reserve-title" class="panel-title">Essential reserves</h2><p class="panel-subtitle">Other costs besides your school plan. A reserve is not an expense.</p></div></div>
+            <div class="panel-header"><div><h2 id="reserve-title" class="panel-title">Essentials</h2><p class="panel-subtitle">Money for costs you still need to pay.</p></div></div>
             <div class="panel-body"><div id="reserve-list" class="reserve-list"></div>
-              <details class="planning-details"><summary>Set money aside</summary>
+              <div class="plan-editor"><h3 class="editor-title">New reserve</h3>
                 <form id="reserve-form" class="expense-form"><fieldset disabled class="planning-fields"><legend class="sr-only">New essential reserve</legend>
-                  <label class="form-group"><span class="form-label">For</span><input id="reserve-name" class="form-control" maxlength="80" required placeholder="e.g., Project printing"></label>
+                  <label class="form-group"><span class="form-label">Name</span><input id="reserve-name" class="form-control" maxlength="80" required placeholder="e.g., Project printing"></label>
                   <div class="form-grid"><label class="form-group"><span class="form-label">Amount (₱)</span><input id="reserve-amount" class="form-control" type="number" min="0.01" step="0.01" inputmode="decimal" required></label><label class="form-group"><span class="form-label">Due date</span><input id="reserve-date" class="form-control" type="date" required></label></div>
                   <button class="btn btn-primary" type="submit">Reserve money</button>
                 </fieldset><p class="tracker-caption" role="status" aria-live="polite"></p></form>
-              </details>
+              </div>
             </div>
           </section>
           <section class="panel" aria-labelledby="school-title">
-            <div class="panel-header"><div><h2 id="school-title" class="panel-title">School-day plan</h2><p class="panel-subtitle">Keep fare and lunch money for remaining class days.</p></div></div>
+            <div class="panel-header"><div><h2 id="school-title" class="panel-title">School-day plan</h2><p class="panel-subtitle">Fare and lunch for your class days.</p></div></div>
             <div class="panel-body"><p id="school-preview" class="tracker-caption">Create an allowance to plan school costs.</p>
-              <details class="planning-details"><summary>Edit class days and costs</summary>
+              <div class="plan-editor"><h3 class="editor-title">Your week</h3>
                 <form id="school-form" class="expense-form"><fieldset disabled class="planning-fields"><legend class="sr-only">School schedule and daily costs</legend>
-                  <label class="check-label"><input id="school-enabled" type="checkbox"> Reserve school costs automatically</label>
+                  <label class="check-label"><input id="school-enabled" type="checkbox"> Set aside fare and lunch</label>
                   <div id="school-days" class="weekday-picker" role="group" aria-label="Class days">
                     <label><input type="checkbox" value="1"> Mon</label><label><input type="checkbox" value="2"> Tue</label><label><input type="checkbox" value="3"> Wed</label><label><input type="checkbox" value="4"> Thu</label><label><input type="checkbox" value="5"> Fri</label><label><input type="checkbox" value="6"> Sat</label><label><input type="checkbox" value="0"> Sun</label>
                   </div>
-                  <div class="form-grid"><label class="form-group"><span class="form-label">Daily fare, round trip (₱)</span><input id="school-fare" class="form-control" type="number" min="0" step="0.01" value="0" required></label><label class="form-group"><span class="form-label">Daily lunch (₱)</span><input id="school-lunch" class="form-control" type="number" min="0" step="0.01" value="0" required></label></div>
-                  <button class="btn btn-primary" type="submit">Save school plan</button>
+                  <div class="form-grid"><label class="form-group"><span class="form-label">Fare per day (₱)</span><input id="school-fare" class="form-control" type="number" min="0" step="0.01" value="0" required></label><label class="form-group"><span class="form-label">Lunch per day (₱)</span><input id="school-lunch" class="form-control" type="number" min="0" step="0.01" value="0" required></label></div>
+                  <p class="tracker-caption">Choose School fare or School lunch when recording those payments.</p><button class="btn btn-primary" type="submit">Save school plan</button>
                 </fieldset><p class="tracker-caption" role="status" aria-live="polite"></p></form>
-              </details>
+              </div>
             </div>
           </section>
         </div>
 
+</section>
+<section id="section-closeout" class="allowance-tab-panel" role="tabpanel" aria-labelledby="tab-closeout" hidden>
         <section class="panel" aria-labelledby="closeout-title">
-          <div class="panel-header"><h2 id="closeout-title" class="panel-title">Period closeout</h2><p class="panel-subtitle">Savings set aside: <strong id="savings-total">₱0.00</strong></p></div>
+          <div class="panel-header"><h2 id="closeout-title" class="panel-title">Close a period</h2><p class="panel-subtitle">Saved so far: <strong id="savings-total">₱0.00</strong></p></div>
           <div class="panel-body"><div id="closeout-history" class="closeout-history"></div>
-            <details class="planning-details"><summary>Close a completed period</summary>
+            <div class="closeout-editor">
               <form id="closeout-form" class="expense-form"><fieldset disabled class="planning-fields"><legend class="sr-only">Close a past allowance period</legend>
-                <div class="form-grid"><label class="form-group"><span class="form-label">A date in the completed period</span><input id="closeout-date" class="form-control" type="date" required></label><label class="form-group"><span class="form-label">Starting allowance for that period (₱)</span><input id="closeout-base" class="form-control" type="number" min="0" step="0.01" required></label></div>
-                <label class="form-group"><span class="form-label">Put leftover money in</span><select id="closeout-action" class="form-control"><option value="carry">Current allowance period</option><option value="savings">Savings</option></select></label>
+                <div class="form-grid"><label class="form-group"><span class="form-label">Period date</span><input id="closeout-date" class="form-control" type="date" required></label><label class="form-group"><span class="form-label">Starting amount (₱)</span><input id="closeout-base" class="form-control" type="number" min="0" step="0.01" required></label></div>
+                <label class="form-group"><span class="form-label">Move leftover money to</span><select id="closeout-action" class="form-control"><option value="carry">This period</option><option value="savings">Savings</option></select></label>
                 <p id="closeout-preview" class="tracker-caption" aria-live="polite"></p>
-                <p class="tracker-caption">Confirm the starting amount for that period. Closeout saves a snapshot once; later expense edits do not recalculate it. Carrying forward adds money to the current period.</p>
-                <button class="btn btn-primary" type="submit">Confirm closeout</button>
+                <p class="tracker-caption">Check the amount before closing. Later expense edits will not change this saved total.</p>
+                <button class="btn btn-primary" type="submit">Close period</button>
               </fieldset><p class="tracker-caption" role="status" aria-live="polite"></p></form>
-            </details>
+            </div>
           </div>
         </section>
 
+</section>
+<section id="section-settings" class="allowance-tab-panel" role="tabpanel" aria-labelledby="tab-settings" hidden>
         <div class="allowance-grid">
           <!-- Allowance Form -->
           <section class="panel form-panel" aria-labelledby="allowance-form-title">
             <div class="panel-header">
               <div>
-                <h2 id="allowance-form-title" class="panel-title">Set Allowance</h2>
-                <p id="allowance-form-subtitle" class="panel-subtitle">Set a starting amount. Extra money received is recorded as a top-up.</p>
+                <h2 id="allowance-form-title" class="panel-title">New allowance</h2>
+                <p id="allowance-form-subtitle" class="panel-subtitle">Starting amount and schedule.</p>
               </div>
             </div>
 
@@ -221,7 +232,7 @@
                 <div class="form-group">
                   <label for="next-allowance-date" class="form-label">Next allowance date <span class="optional-mark">(Optional)</span></label>
                   <input id="next-allowance-date" name="nextAllowanceDate" class="form-control" type="date" aria-describedby="next-date-help">
-                  <p id="next-date-help" class="tracker-caption">The date you expect to receive your next allowance. This does not change the daily or weekly reset.</p>
+                  <p id="next-date-help" class="tracker-caption">Expected payment date. Your allowance still resets daily or weekly.</p>
                 </div>
 
                 <div class="form-group">
@@ -244,11 +255,11 @@
             </div>
           </section>
 
-          <!-- Allowance History -->
+          <!-- Saved allowances -->
           <section class="panel" aria-labelledby="allowance-history-title">
             <div class="panel-header">
               <div>
-                <h2 id="allowance-history-title" class="panel-title">Allowance History</h2>
+                <h2 id="allowance-history-title" class="panel-title">Saved allowances</h2>
                 <p id="allowance-history-summary" class="panel-subtitle">Choose which allowance to use. Editing does not change the active selection.</p>
               </div>
             </div>
@@ -257,6 +268,7 @@
             </div>
           </section>
         </div>
+</section>
       </main>
     </div>
   </div>

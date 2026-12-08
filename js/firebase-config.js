@@ -1,13 +1,10 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 /**
- * Firebase configuration placeholder.
- * Replace these placeholder values with your actual Firebase project credentials
- * from Firebase Console -> Project Settings -> Your Apps (Web App).
- *
- * NOTE: This classroom demo stage assumes a shared Firestore dataset without
- * Firebase Authentication. Do not store sensitive personal data in this demo setup.
+ * Firebase web app configuration. Access is enforced by Authentication and
+ * the Firestore rules, rather than by keeping this browser configuration secret.
  */
 const firebaseConfig = {
   apiKey: "AIzaSyC0dN3V8WPLjQQYaKRzebIUkGBzPUfExJE",
@@ -35,10 +32,12 @@ export const isFirebaseConfigured = hasValidConfig(firebaseConfig);
 
 let app = null;
 let db = null;
+let auth = null;
 
 if (isFirebaseConfigured) {
   app = initializeApp(firebaseConfig);
   db = getFirestore(app);
+  auth = getAuth(app);
 }
 
-export { app, db };
+export { app, db, auth };

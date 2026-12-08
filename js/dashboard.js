@@ -1,3 +1,4 @@
+import { bootProtectedPage } from "./auth.js";
 import { renderBudgetSummary } from "./planning.js";
 import { renderShortcuts } from "./shortcuts.js";
 import { db, isFirebaseConfigured } from "./firebase-config.js";
@@ -620,4 +621,4 @@ function initDashboard() {
   subscribeToFirestore();
 }
 
-initDashboard();
+bootProtectedPage(initDashboard);

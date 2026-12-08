@@ -1,4 +1,6 @@
+import { bootProtectedPage } from "./auth.js";
 import { renderBudgetSummary } from "./planning.js";
+import { initAllowanceNavigation, selectAllowanceSection } from "./allowance-navigation.js";
 import { initAllowancePlanning, renderAllowancePlanning } from "./allowance-planning.js";
 import { db, isFirebaseConfigured } from "./firebase-config.js";
 import { renderAllowanceTracker, currentTopUps, selectActiveAllowance,
@@ -250,131 +252,72 @@ function renderSummary(activeAllowance) {
 }
 
 function renderHistory(activeAllowance) {
-  historyContentEl.innerHTML = "";
-
-  if (!state.allowancesLoaded) {
-    return;
-  }
-
-  if (state.allowances.length === 0) {
-    historySummaryEl.textContent = "No allowances saved yet.";
-    historyContentEl.appendChild(
-      createEmptyState(
-        "No allowance configured",
-        "Use the form to save your first daily or weekly allowance."
-      )
-    );
-    return;
-  }
-
-  const countLabel =
-    state.allowances.length === 1
-      ? "1 saved allowance"
-      : `${state.allowances.length} saved allowances`;
-  historySummaryEl.textContent = `${countLabel}. Use an allowance to make it active. Editing keeps the current selection.`;
-
-  const tableWrapper = document.createElement("div");
-  tableWrapper.className = "transactions-table-wrapper";
-
-  const table = document.createElement("table");
-  table.className = "transactions-table";
-
-  const thead = document.createElement("thead");
-  const headerRow = document.createElement("tr");
-  for (const label of ["Period", "Amount", "Notes", "Updated", "Actions"]) {
-    const th = document.createElement("th");
-    th.scope = "col";
-    th.textContent = label;
-    headerRow.appendChild(th);
-  }
-  thead.appendChild(headerRow);
-
-  const tbody = document.createElement("tbody");
+  historyContentEl.replaceChildren();
+  if (!state.allowancesLoaded) return;
+  historySummaryEl.textContent = state.allowances.length ? "Select an allowance to use or edit." : "No saved allowances.";
+  const list = document.createElement("div");
+  list.className = "saved-allowances";
   for (const allowance of getSortedAllowances()) {
-    const period = normalizePeriod(allowance.period);
-    const isActive = activeAllowance && allowance.id === activeAllowance.id;
-
-    const row = document.createElement("tr");
-
-    const periodCell = document.createElement("td");
-    const periodBadge = document.createElement("span");
-    periodBadge.className = "tx-category";
-    const periodDot = document.createElement("span");
-    periodDot.className = "tx-category-dot";
-    periodDot.style.backgroundColor = isActive ? "#16a34a" : "#94a3b8";
-    const periodText = document.createElement("span");
-    periodText.textContent = getPeriodLabel(period);
-    periodBadge.append(periodDot, periodText);
-    periodCell.appendChild(periodBadge);
-
-    if (isActive) {
-      const activeBadge = document.createElement("span");
-      activeBadge.className = "badge badge-accent allowance-active-badge";
-      activeBadge.textContent = "Active";
-      periodCell.appendChild(activeBadge);
+    const row = document.createElement("article");
+    row.className = "saved-allowance";
+    const heading = document.createElement("div");
+    heading.className = "saved-allowance-heading";
+    const label = document.createElement("span");
+    label.textContent = getPeriodLabel(normalizePeriod(allowance.period));
+    const amount = document.createElement("strong");
+    amount.textContent = formatPeso(allowance.amount);
+    heading.append(label, amount);
+    const active = activeAllowance?.id === allowance.id;
+    if (active) {
+      const badge = document.createElement("span");
+      badge.className = "badge badge-accent";
+      badge.textContent = "Active";
+      heading.insertBefore(badge, amount);
     }
-
-    const amountCell = document.createElement("td");
-    amountCell.className = "tx-amount";
-    amountCell.textContent = formatPeso(allowance.amount);
-
-    const notesCell = document.createElement("td");
-    notesCell.className = "tx-date";
-    notesCell.textContent =
-      typeof allowance.notes === "string" && allowance.notes.trim()
-        ? allowance.notes.trim()
-        : "—";
-
-    const updatedCell = document.createElement("td");
-    updatedCell.className = "tx-date";
-    updatedCell.textContent = formatDisplayDateTime(
-      allowance.updatedAt || allowance.createdAt
-    );
-
-    const actionsCell = document.createElement("td");
-    const actionsGroup = document.createElement("div");
-    actionsGroup.className = "tx-actions";
-
-    const editBtn = document.createElement("button");
-    editBtn.type = "button";
-    editBtn.className = "btn btn-secondary btn-sm";
-    editBtn.textContent = "Edit";
-    editBtn.addEventListener("click", () => startEditAllowance(allowance));
-
-    const deleteBtn = document.createElement("button");
-    deleteBtn.type = "button";
-    deleteBtn.className = "btn btn-danger btn-sm";
-    deleteBtn.textContent = "Delete";
-    deleteBtn.addEventListener("click", () => openDeleteModal(allowance));
-
-    actionsGroup.append(editBtn, deleteBtn);
-    if (!isActive) {
-      const useBtn = document.createElement("button");
-      useBtn.type = "button";
-      useBtn.className = "btn btn-secondary btn-sm";
-      useBtn.textContent = "Use this";
-      useBtn.addEventListener("click", async () => {
-        useBtn.disabled = true;
+    const note = document.createElement("p");
+    note.className = "saved-allowance-note";
+    note.textContent = allowance.notes || "No note";
+    const footer = document.createElement("div");
+    footer.className = "saved-allowance-footer";
+    const updated = document.createElement("span");
+    updated.className = "tracker-caption";
+    updated.textContent = formatDisplayDateTime(allowance.updatedAt || allowance.createdAt);
+    const actions = document.createElement("div");
+    actions.className = "tx-actions";
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.className = "btn btn-secondary btn-sm";
+    edit.textContent = "Edit";
+    edit.addEventListener("click", () => startEditAllowance(allowance));
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "btn btn-danger btn-sm";
+    remove.textContent = "Delete";
+    remove.addEventListener("click", () => openDeleteModal(allowance));
+    if (!active) {
+      const use = document.createElement("button");
+      use.type = "button";
+      use.className = "btn btn-secondary btn-sm";
+      use.textContent = "Use this";
+      use.addEventListener("click", async () => {
+        use.disabled = true;
         try {
-          await updateDoc(doc(db, "allowances", allowance.id), { activatedAt: serverTimestamp() });
+          await updateDoc(doc(db, "allowances", allowance.id), { activatedAt: serverTimestamp(), updatedAt: serverTimestamp() });
           showBanner("Active allowance changed.", "success");
         } catch (error) {
           console.error("Unable to activate allowance:", error);
           showBanner("Unable to change the active allowance. Please try again.", "error");
-          useBtn.disabled = false;
+          use.disabled = false;
         }
       });
-      actionsGroup.prepend(useBtn);
+      actions.append(use);
     }
-    actionsCell.appendChild(actionsGroup);
-
-    row.append(periodCell, amountCell, notesCell, updatedCell, actionsCell);
-    tbody.appendChild(row);
+    actions.append(edit, remove);
+    footer.append(updated, actions);
+    row.append(heading, note, footer);
+    list.append(row);
   }
-
-  table.append(thead, tbody);
-  tableWrapper.appendChild(table);
-  historyContentEl.appendChild(tableWrapper);
+  historyContentEl.append(list);
 }
 
 function renderAllowancePage() {
@@ -409,20 +352,21 @@ function resetForm() {
   state.editingId = null;
   formEl.reset();
   periodSelectEl.value = "weekly";
-  formTitleEl.textContent = "Set Allowance";
-  formSubtitleEl.textContent = "Set a starting amount. Extra money received is recorded as a top-up.";
+  formTitleEl.textContent = "New allowance";
+  formSubtitleEl.textContent = "Starting amount and schedule.";
   submitBtnEl.textContent = "Save Allowance";
   cancelEditBtnEl.hidden = true;
 }
 
 function startEditAllowance(allowance) {
+  selectAllowanceSection("settings");
   state.editingId = allowance.id;
   amountInputEl.value = Number(allowance.amount) || "";
   periodSelectEl.value = normalizePeriod(allowance.period) || "weekly";
   notesInputEl.value = allowance.notes || "";
   nextDateInputEl.value = allowance.nextAllowanceDate || "";
-  formTitleEl.textContent = "Update Allowance";
-  formSubtitleEl.textContent = "Editing does not change which allowance is active.";
+  formTitleEl.textContent = "Edit allowance";
+  formSubtitleEl.textContent = "Your active selection stays the same.";
   submitBtnEl.textContent = "Update Allowance";
   cancelEditBtnEl.hidden = false;
   amountInputEl.focus();
@@ -534,7 +478,8 @@ async function updateTopUps(allowanceId, update) {
     const allowance = snapshot.data();
     transaction.update(reference, {
       topUps: update(allowance),
-      activatedAt: activationTime(allowance) || new Date(0)
+      activatedAt: activationTime(allowance) || new Date(0),
+      updatedAt: serverTimestamp()
     });
   });
 }
@@ -543,8 +488,8 @@ function renderTopUps(active) {
   document.getElementById("top-up-fields").disabled = !active || topUpSaving;
   const context = document.getElementById("top-up-context");
   context.textContent = active
-    ? `Adds to the active ${getPeriodLabel(normalizePeriod(active.period)).toLowerCase()} allowance. Top-ups apply to the received date's period and do not carry forward.`
-    : "Create an allowance below before adding money received.";
+    ? (active.period === "daily" ? "Added to today's allowance." : "Added to this week's allowance.")
+    : "Create an allowance in Settings first.";
   topUpDateEl.min = dateInputValue(allowancePeriodStart(active?.period, new Date()));
   topUpDateEl.max = dateInputValue();
   const list = document.getElementById("top-up-history");
@@ -553,7 +498,7 @@ function renderTopUps(active) {
   if (!receipts.length) {
     const text = document.createElement("p");
     text.className = "tracker-caption";
-    text.textContent = "No top-ups in this period.";
+    text.textContent = "No money added yet.";
     list.append(text);
   }
   for (const receipt of receipts) {
@@ -616,7 +561,7 @@ async function handleTopUpSubmit(event) {
       : "Unable to save this top-up. Check your connection and try again.";
   } finally {
     topUpSaving = false;
-    topUpSubmitEl.textContent = "Add top-up";
+    topUpSubmitEl.textContent = "Add money";
     renderTopUps(getActiveAllowance());
   }
 }
@@ -726,6 +671,7 @@ function subscribeToFirestore() {
 }
 
 function initAllowancePage() {
+  initAllowanceNavigation();
   initSidebar();
   renderCurrentDate();
   initAllowancePlanning(() => ({ allowance: getActiveAllowance(), expenses: state.expenses }), formatPeso);
@@ -754,4 +700,4 @@ function initAllowancePage() {
   subscribeToFirestore();
 }
 
-initAllowancePage();
+bootProtectedPage(initAllowancePage);

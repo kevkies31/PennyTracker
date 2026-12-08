@@ -1,3 +1,4 @@
+import { bootProtectedPage } from "./auth.js";
 import { db, isFirebaseConfigured } from "./firebase-config.js";
 import { moneyCents } from "./planning.js";
 import { dateInputValue, parseLocalDate, activationTime } from "./finance-ui.js";
@@ -165,8 +166,8 @@ async function handleFormSubmit(event) {
     return;
   }
 
-  if (!parseLocalDate(date)) {
-    showBanner("Please select an expense date.", "error");
+  if (!parseLocalDate(date) || (reservePayment && date > dateInputValue())) {
+    showBanner("Choose a valid date. Reserved payments must be dated today or earlier.", "error");
     dateInputEl.focus();
     return;
   }
@@ -184,7 +185,7 @@ async function handleFormSubmit(event) {
         const allowance = snapshot.data();
         if (!(allowance.reserves || []).some(item => item.id === reservePayment.reserveId)) throw new Error("This reserve was already paid or released. Reload before recording another payment.");
         transaction.set(expenseRef, { ...expense, reserveId: reservePayment.reserveId });
-        transaction.update(reference, { reserves: allowance.reserves.filter(item => item.id !== reservePayment.reserveId), activatedAt: activationTime(allowance) || new Date(0) });
+        transaction.update(reference, { reserves: allowance.reserves.filter(item => item.id !== reservePayment.reserveId), activatedAt: activationTime(allowance) || new Date(0), updatedAt: serverTimestamp() });
       });
     } else {
       await addDoc(collection(db, "expenses"), expense);
@@ -244,7 +245,7 @@ function initAddExpensePage() {
   }
 }
 
-initAddExpensePage();
+bootProtectedPage(initAddExpensePage);
 
 async function loadExpenseDraft() {
   const params = new URLSearchParams(location.search);

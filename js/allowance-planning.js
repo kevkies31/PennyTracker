@@ -1,5 +1,5 @@
 import { db } from "./firebase-config.js";
-import { collection, doc, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { collection, doc, getDocs, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { activationTime, dateInputValue, allowancePeriodStart } from "./finance-ui.js";
 import { addReserve, makeCloseout, moneyCents, periodBounds, reservedEssentials } from "./planning.js";
 
@@ -7,14 +7,13 @@ let readState, money, loadedPlanId = null, saving = false;
 const el = id => document.getElementById(id);
 
 async function saveChange(change, allowanceId = readState().allowance?.id) {
-  const active = readState().allowance;
   if (!allowanceId || !db) throw new Error("Create an allowance first.");
   const reference = doc(db, "allowances", allowanceId);
   await runTransaction(db, async transaction => {
     const snapshot = await transaction.get(reference);
     if (!snapshot.exists()) throw new Error("This allowance no longer exists.");
     const current = snapshot.data();
-    transaction.update(reference, { ...change(current), activatedAt: activationTime(current) || new Date(0) });
+    transaction.update(reference, { ...change(current), activatedAt: activationTime(current) || new Date(0), updatedAt: serverTimestamp() });
   });
 }
 
@@ -130,7 +129,9 @@ export function renderAllowancePlanning(active, expenses) {
   }
   if (!list.children.length) list.textContent = "No essential reserves yet.";
   const reserved = reservedEssentials(active, expenses);
-  el("school-preview").textContent = `${reserved.schoolDays} class ${reserved.schoolDays === 1 ? "day" : "days"} left in this period · ${money(reserved.school)} reserved. Record school costs with the school expense option to reduce today's reserve.`;
+  el("school-preview").textContent = active.schoolPlan?.enabled
+    ? `${reserved.schoolDays} class ${reserved.schoolDays === 1 ? "day" : "days"} left · ${money(reserved.school)} set aside`
+    : "School plan is off.";
   const closeouts = active.closeouts || [];
   el("savings-total").textContent = money(closeouts.filter(item => item.action === "savings").reduce((sum, item) => sum + Math.round(item.amount * 100), 0) / 100);
   const history = el("closeout-history"); history.replaceChildren();

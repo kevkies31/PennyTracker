@@ -1,0 +1,44 @@
+python -m http.server 8080
+
+## Google sign-in setup
+
+PennyTracker uses Google sign-in. These two accounts share the existing expenses
+and allowances:
+
+- mandeelegasann@gmail.com
+- sungjinwoo095@gmail.com
+
+In Firebase Console, select the existing `pennytracker-a5031` project:
+
+1. Open **Authentication → Sign-in method**, enable **Google**, select a support
+   email, and save. There is no email/password signup page.
+2. Under **Authentication → Settings → Authorized domains**, add `localhost` for
+   local testing and your actual deployed hostname (for example,
+   `your-project.vercel.app`). Enter hostnames without `https://` or paths.
+3. Open **Firestore Database → Rules**, replace the existing rules with the
+   contents of [firestore.rules](firestore.rules), and publish. Alternatively,
+   with the Firebase CLI installed and signed in to the correct project:
+
+   ```sh
+   firebase deploy --only firestore:rules --project pennytracker-a5031
+   ```
+
+The allowlist is checked in `js/auth-policy.js` and enforced by `firestore.rules`.
+The local rules file does not change the live database until published. An old
+public rule such as `allow read, write: if true` must not remain alongside it.
+Only approved, verified Google sign-ins can read or write the two collections;
+other collection paths have no access grant.
+
+Open `login.html` or any tracker page through the local web server. Tracker
+pages wait for authentication before starting their database listeners. Sign out
+using the button at the bottom of the sidebar. Test both approved accounts,
+an unapproved account, and direct links to the four tracker pages while signed
+out. Google sign-in must be completed manually by the account holder.
+
+This update does not move existing records or create separate account data.
+Expense shortcuts saved on a device remain local to that browser.
+
+Firebase setup references:
+- https://firebase.google.com/docs/auth/web/google-signin
+- https://firebase.google.com/docs/auth/faq-and-troubleshooting
+- https://firebase.google.com/docs/firestore/security/get-started

@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function approvedGoogleAccount() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email.lower() in [
+          'mandeelegasann@gmail.com',
+          'sungjinwoo095@gmail.com'
+        ];
+    }
+
+    function isNonEmptyString(value, maxLength) {
+      return value is string && value.size() > 0 && value.size() <= maxLength;
+    }
+
+    function isValidDateString(value) {
+      return value is string && value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function validExpense(data) {
+      return isNonEmptyString(data.name, 80)
+        && data.amount is number && data.amount > 0
+        && isNonEmptyString(data.category, 40)
+        && isValidDateString(data.date)
+        && data.notes is string && data.notes.size() <= 250
+        && (!('schoolCost' in data) || data.schoolCost in ['', 'fare', 'lunch'])
+        && (!('reserveId' in data) || isNonEmptyString(data.reserveId, 128));
+    }
+
+    function validAllowance(data) {
+      return data.amount is number && data.amount > 0
+        && data.period in ['daily', 'weekly']
+        && data.notes is string && data.notes.size() <= 120
+        && (!('nextAllowanceDate' in data) || data.nextAllowanceDate == '' || isValidDateString(data.nextAllowanceDate))
+        && (!('activatedAt' in data) || data.activatedAt is timestamp)
+        && (!('topUps' in data) || (data.topUps is list && data.topUps.size() <= 500))
+        && (!('reserves' in data) || (data.reserves is list && data.reserves.size() <= 100))
+        && (!('closeouts' in data) || (data.closeouts is list && data.closeouts.size() <= 500))
+        && (!('schoolPlan' in data) || (
+          data.schoolPlan is map
+          && data.schoolPlan.enabled is bool
+          && data.schoolPlan.days is list && data.schoolPlan.days.size() <= 7
+          && data.schoolPlan.days.hasOnly([0, 1, 2, 3, 4, 5, 6])
+          && data.schoolPlan.fare is number && data.schoolPlan.fare >= 0
+          && data.schoolPlan.lunch is number && data.schoolPlan.lunch >= 0
+        ));
+    }
+
+    match /expenses/{expenseId} {
+      allow read, delete: if approvedGoogleAccount();
+      allow create: if approvedGoogleAccount()
+        && validExpense(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if approvedGoogleAccount()
+        && validExpense(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+    match /allowances/{allowanceId} {
+      allow read, delete: if approvedGoogleAccount();
+      allow create: if approvedGoogleAccount()
+        && validAllowance(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if approvedGoogleAccount()
+        && validAllowance(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { bootProtectedPage } from "./auth.js";
 import { db, isFirebaseConfigured } from "./firebase-config.js";
 import {
   collection,
@@ -740,4 +741,4 @@ function initTransactionsPage() {
   subscribeToExpenses();
 }
 
-initTransactionsPage();
+bootProtectedPage(initTransactionsPage);
