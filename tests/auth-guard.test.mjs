@@ -6,13 +6,17 @@ import { isApprovedAccount, safeReturnPath } from "../js/auth-policy.js";
 
 function guard() {
   const attrs = new Set(["data-auth-pending"]), nodes = new Map();
-  const element = () => ({ children: [], textContent: "", setAttribute() {}, addEventListener() {},
+  const element = () => ({ children: [], textContent: "", hidden: true, setAttribute() {}, addEventListener() {},
     append(...items) { this.children.push(...items); }, replaceChildren(...items) { this.children = items; } });
   const node = id => { if (!nodes.has(id)) nodes.set(id, element()); return nodes.get(id); };
   let callback, boots = 0;
   const state = { currentUser: null };
   const redirects = [];
+  const timers = new Map();
+  let timerId = 0;
   const context = vm.createContext({ auth: state, isApprovedAccount, safeReturnPath, URLSearchParams,
+    setTimeout: callback => { timers.set(++timerId, callback); return timerId; },
+    clearTimeout: id => timers.delete(id),
     console: { error() {} },
     window: { addEventListener() {} },
     location: { pathname: "/allowance.html", search: "?edit=active", hash: "#allowance-form", replace: value => redirects.push(value) },
@@ -26,6 +30,7 @@ function guard() {
     .replace(/^import[\s\S]*?from "[^"]+";\r?\n/gm, "").replace(/^export /gm, "");
   vm.runInContext(source + "\nglobalThis.boot = bootProtectedPage;", context);
   return { attrs, nodes, state, redirects, get boots() { return boots; },
+    showSlowCheck: () => { for (const callback of timers.values()) callback(); timers.clear(); },
     start: () => context.boot(() => boots++),
     change: async user => { state.currentUser = user; await callback(user); }
   };
@@ -43,6 +48,19 @@ test("signed-out visits never initialize a tracker page and keep its content hid
   assert.equal(app.attrs.has("data-auth-pending"), true);
   assert.match(app.redirects[0], /^login\.html\?next=/);
   assert.match(decodeURIComponent(app.redirects[0]), /allowance\.html\?edit=active#allowance-form/);
+});
+
+test("fast sign-in stays silent while slow checks and failures remain visible", async () => {
+  const fast = guard(); await fast.start();
+  assert.equal(fast.nodes.get("auth-loading").hidden, true);
+  await fast.change(user()); fast.showSlowCheck();
+  assert.equal(fast.nodes.get("auth-loading").hidden, true);
+  assert.equal(fast.attrs.has("data-auth-pending"), false);
+  const slow = guard(); await slow.start(); slow.showSlowCheck();
+  assert.equal(slow.nodes.get("auth-loading").hidden, false);
+  assert.equal(slow.attrs.has("data-auth-pending"), true);
+  await slow.change({ ...user(), fail: true });
+  assert.equal(slow.nodes.get("auth-loading").hidden, false);
 });
 
 test("approved account initializes once, then sign-out hides the page and redirects", async () => {

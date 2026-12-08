@@ -43,12 +43,23 @@ function showAccount(user) {
 }
 
 export async function bootProtectedPage(init) {
-  window.addEventListener("pagehide", hidePage);
+  const loading = document.getElementById("auth-loading");
+  let waitTimer;
+  const stopWaiting = () => {
+    clearTimeout(waitTimer);
+    loading.hidden = true;
+  };
+  const startWaiting = () => {
+    stopWaiting();
+    waitTimer = setTimeout(() => { loading.hidden = false; }, 500);
+  };
+  window.addEventListener("pagehide", () => { stopWaiting(); hidePage(); });
   window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
   let started = false;
   const fail = () => {
+    stopWaiting();
     hidePage();
-    const loading = document.getElementById("auth-loading");
+    loading.hidden = false;
     loading.replaceChildren();
     const message = document.createElement("p");
     message.textContent = "Unable to verify your sign-in. Reload to try again.";
@@ -58,13 +69,16 @@ export async function bootProtectedPage(init) {
     loading.append(message, link);
   };
   if (!auth) { location.replace(loginUrl("configuration")); return; }
+  startWaiting();
   onIdTokenChanged(auth, async user => {
     hidePage();
-    if (!user) { hidePage(); location.replace(loginUrl()); return; }
+    startWaiting();
+    if (!user) { stopWaiting(); location.replace(loginUrl()); return; }
     try {
       const token = await getIdTokenResult(user);
       if (auth.currentUser?.uid !== user.uid) return;
       if (!isApprovedAccount(token.claims)) {
+        stopWaiting();
         hidePage();
         location.replace(loginUrl("denied"));
         return;
@@ -74,6 +88,7 @@ export async function bootProtectedPage(init) {
         showAccount(user);
         init();
       }
+      stopWaiting();
       document.documentElement.removeAttribute("data-auth-pending");
     } catch (error) {
       console.error("Sign-in verification failed:", error);
