@@ -20,7 +20,13 @@ async function finishSignIn(user) {
 }
 
 function errorMessage(error) {
-  switch (error.code) {
+  const code = error?.code || "unknown-error";
+  const detail = signInErrorDetail(code);
+  return `${detail} (${code})`;
+}
+
+function signInErrorDetail(code) {
+  switch (code) {
     case "auth/unauthorized-domain": return "Sign-in is not enabled for this website address. Add its domain in Firebase Authentication settings.";
     case "auth/operation-not-allowed":
     case "auth/configuration-not-found": return "Google sign-in needs to be enabled in Firebase Authentication.";
@@ -61,5 +67,5 @@ if (!auth) {
     try { await finishSignIn(user); }
     catch (error) { message.textContent = errorMessage(error); }
     finally { button.disabled = false; }
-  }, error => { message.textContent = errorMessage(error); });
+  }, error => { button.disabled = false; message.textContent = errorMessage(error); });
 }
