@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | PennyTracker</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-dashboard">
+  <div class="app-layout">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Main Navigation">
+      <div class="sidebar-header">
+        <a href="index.html" class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M14.5 9.5a2.5 2.5 0 0 0-5 0v5a2.5 2.5 0 0 0 5 0"></path>
+              <line x1="9" y1="12" x2="14" y2="12"></line>
+            </svg>
+          </span>
+          <span class="brand-name">PennyTracker</span>
+        </a>
+        <button id="sidebar-close" class="sidebar-close" type="button" aria-label="Close navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <ul class="nav-list">
+          <li>
+            <a href="index.html" class="nav-link active" aria-current="page">
+              <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="add-expense.html" class="nav-link">
+              <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <line x1="12" y1="8" x2="12" y2="16"></line>
+                <line x1="8" y1="12" x2="16" y2="12"></line>
+              </svg>
+              <span>Add Expense</span>
+            </a>
+          </li>
+          <li>
+            <a href="transactions.html" class="nav-link">
+              <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+              </svg>
+              <span>Transactions</span>
+            </a>
+          </li>
+          <li>
+            <a href="allowance.html" class="nav-link">
+              <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path>
+                <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path>
+              </svg>
+              <span>Allowance</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p class="sidebar-note">Expense &amp; allowance tracker</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <!-- Page Header -->
+      <header class="page-header">
+        <div class="header-left">
+          <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div>
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-description">What is available after spending and essentials.</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <time id="current-date" class="current-date"></time>
+          <a href="add-expense.html" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Add Expense</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- Status / Alert Banner (Loading, Configuration Notice, or Errors) -->
+        <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+        <!-- Financial Summary Cards -->
+        <section class="summary-section" aria-label="Spending plan">
+ <article class="summary-card balance-summary"><div class="card-header"><span class="card-label">Available to spend</span><span id="budget-period" class="badge badge-neutral">Not set</span></div><p id="available-balance" class="card-value">₱0.00</p><p id="budget-detail" class="card-meta">Allowance minus spending and reserves</p></article>
+ <article class="summary-card"><div class="card-header"><span class="card-label">Remaining</span></div><p id="remaining-balance" class="card-value">₱0.00</p><p class="card-meta">Before money set aside</p></article>
+ <article class="summary-card"><div class="card-header"><span class="card-label">Reserved</span></div><p id="reserved-balance" class="card-value">₱0.00</p><p id="reserve-detail" class="card-meta">No money set aside</p></article>
+ </section>
+ <section id="allowance-tracker" class="allowance-tracker" aria-label="Allowance tracking"><p class="tracker-caption">Loading allowance…</p></section>
+        <section id="next-allowance" class="next-allowance" aria-label="Next allowance"><p class="tracker-caption">Loading next allowance date…</p></section>
+        <section aria-labelledby="shortcut-title"><h2 id="shortcut-title" class="panel-title">Quick expense</h2><p class="panel-subtitle">Pick a shortcut, review it, then save.</p><div id="expense-shortcuts" class="expense-shortcuts"></div></section>
+
+        <section class="panel expense-chart-panel" aria-labelledby="expense-chart-title"><div class="panel-header"><div><h2 id="expense-chart-title" class="panel-title">Daily expenses</h2><p class="panel-subtitle">This week, Monday–Sunday</p></div><span id="chart-period" class="panel-subtitle"></span></div><div id="expense-chart" class="panel-body"><div class="state-message">Loading expenses…</div></div></section>
+        <!-- Dashboard Detail Panels -->
+        <div class="dashboard-grid">
+          <!-- Spending Overview -->
+          <section class="panel" aria-labelledby="spending-overview-title">
+            <div class="panel-header">
+              <div>
+                <h2 id="spending-overview-title" class="panel-title">Where it went</h2>
+                <p id="spending-subtitle" class="panel-subtitle">Category breakdown for the active period</p>
+              </div>
+            </div>
+            <div id="spending-overview-content" class="panel-body">
+              <div class="state-message">Loading spending data...</div>
+            </div>
+          </section>
+
+          <!-- Recent Transactions -->
+          <section class="panel" aria-labelledby="recent-transactions-title">
+            <div class="panel-header">
+              <div>
+                <h2 id="recent-transactions-title" class="panel-title">Recent expenses</h2>
+                <p class="panel-subtitle">Latest 5 recorded expenses</p>
+              </div>
+              <a href="transactions.html" class="link-view-all">View All</a>
+            </div>
+            <div id="recent-transactions-content" class="panel-body">
+              <div class="state-message">Loading recent transactions...</div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>

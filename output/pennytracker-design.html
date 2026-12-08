@@ -1,0 +1,140 @@
+<style>
+#penny-proposal{--pt-paper:light-dark(#f7f6f2,#191c19);--pt-surface:light-dark(#ffffff,#222622);--pt-ink:light-dark(#252c25,#edf0e8);--pt-muted:light-dark(#626b61,#acb5a8);--pt-line:light-dark(#dddfd6,#3c443a);--pt-green:light-dark(#365640,#b5ceb0);--pt-on-green:light-dark(#fff,#1c301d);--pt-soft:light-dark(#e9eee4,#303d2d);--pt-red:light-dark(#a1372e,#f5a79c);font:14px/1.5 'Segoe UI',Arial,sans-serif;color:var(--pt-ink);background:var(--pt-paper);border:1px solid var(--pt-line);border-radius:8px;overflow:hidden;color-scheme:light dark}
+#penny-proposal *{box-sizing:border-box}
+#penny-proposal [hidden]{display:none!important}
+#penny-proposal h1,#penny-proposal h2,#penny-proposal p{margin:0}
+#penny-proposal button,#penny-proposal input,#penny-proposal select{font:inherit}
+#penny-proposal button{cursor:pointer;min-height:42px;border:1px solid var(--pt-line);border-radius:5px;padding:8px 14px;color:var(--pt-ink);background:var(--pt-surface)}
+#penny-proposal button:focus-visible,#penny-proposal input:focus-visible,#penny-proposal select:focus-visible{outline:2px solid var(--pt-green);outline-offset:3px}
+#penny-proposal .pt-primary{background:var(--pt-green);border-color:var(--pt-green);color:var(--pt-on-green)}
+#penny-proposal .pt-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:19px 26px;border-bottom:1px solid var(--pt-line);background:var(--pt-surface)}
+#penny-proposal .pt-brand{font-weight:650;letter-spacing:-.7px;font-size:21px}
+#penny-proposal .pt-small{font-size:12px;color:var(--pt-muted)}
+#penny-proposal .pt-shell{display:grid;grid-template-columns:166px minmax(0,1fr)}
+#penny-proposal .pt-nav{padding:24px 12px;border-right:1px solid var(--pt-line);display:flex;flex-direction:column;gap:6px}
+#penny-proposal .pt-nav button{text-align:left;background:transparent;border-color:transparent;display:flex;align-items:center;gap:10px}
+#penny-proposal .pt-nav button[aria-current=page]{background:var(--pt-soft);font-weight:600;color:var(--pt-green)}
+#penny-proposal .pt-nav svg{width:17px;height:17px}
+#penny-proposal .pt-main{padding:30px;min-width:0;min-height:610px}
+#penny-proposal .pt-heading{display:flex;align-items:start;justify-content:space-between;gap:14px;margin-bottom:27px;flex-wrap:wrap}
+#penny-proposal h1{font-size:25px;line-height:1.25;font-weight:600;letter-spacing:-.65px;margin-bottom:6px}
+#penny-proposal h2{font-size:15px;font-weight:600;margin-bottom:14px}
+#penny-proposal .pt-muted{color:var(--pt-muted)}
+#penny-proposal .pt-money{font-variant-numeric:tabular-nums;white-space:nowrap}
+#penny-proposal .pt-hero{padding-bottom:26px;border-bottom:1px solid var(--pt-line)}
+#penny-proposal .pt-balance{font-size:48px;line-height:1.2;letter-spacing:-2px;font-weight:550;margin:6px 0 16px}
+#penny-proposal .pt-summary{display:flex;flex-wrap:wrap;gap:28px}
+#penny-proposal .pt-summary strong{display:block;font-size:18px;font-weight:550;margin-top:3px}
+#penny-proposal .pt-track{height:6px;background:var(--pt-line);margin:20px 0 9px;border-radius:2px;overflow:hidden}
+#penny-proposal .pt-fill{height:100%;width:36%;background:var(--pt-green)}
+#penny-proposal .pt-chart-section{padding:25px 0 23px;border-bottom:1px solid var(--pt-line)}
+#penny-proposal .pt-chart-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+#penny-proposal .pt-chart-heading h2{margin:0}
+#penny-proposal .pt-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end}
+#penny-proposal .pt-day{display:grid;grid-template-rows:24px 120px 24px;gap:6px;min-width:0;padding:5px 0;background:transparent;border:0;border-radius:0;text-align:center;font-variant-numeric:tabular-nums;font-size:12px}
+#penny-proposal .pt-day:disabled{cursor:default;color:var(--pt-muted)}
+#penny-proposal .pt-day-value{align-self:center;white-space:nowrap}
+#penny-proposal .pt-bar-slot{display:flex;align-items:end;justify-content:center;border-bottom:1px solid var(--pt-line)}
+#penny-proposal .pt-day-bar{width:45%;max-width:36px;background:var(--pt-green);border-radius:2px 2px 0 0;transition:height .18s ease}
+#penny-proposal .pt-day[aria-pressed=false] .pt-day-bar{opacity:.55}
+#penny-proposal .pt-day[aria-pressed=true] .pt-day-label{font-weight:650;color:var(--pt-green)}
+#penny-proposal .pt-chart-detail{min-height:21px;margin-top:14px;color:var(--pt-muted);font-size:12px}
+#penny-proposal .pt-allowance-summary{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:20px}
+#penny-proposal .pt-allowance-summary strong{font-weight:550}
+#penny-proposal .pt-settings-heading{margin-top:25px}
+@media(prefers-reduced-motion:reduce){#penny-proposal .pt-day-bar{transition:none}}
+#penny-proposal .pt-split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;margin-top:27px}
+#penny-proposal .pt-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--pt-line)}
+#penny-proposal .pt-row:last-child{border-bottom:0}
+#penny-proposal .pt-row p{font-weight:500}
+#penny-proposal .pt-text-action{background:transparent;border:0;padding:0;min-height:32px;color:var(--pt-green)}
+#penny-proposal .pt-section-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#penny-proposal .pt-category{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:18px 0}
+#penny-proposal .pt-category-bar{grid-column:1/-1;height:4px;background:var(--pt-line)}
+#penny-proposal .pt-category-bar span{display:block;height:100%;background:var(--pt-green)}
+#penny-proposal .pt-pill{display:inline-block;padding:3px 8px;border-radius:4px;background:var(--pt-soft);color:var(--pt-green);font-size:12px}
+#penny-proposal .pt-form{display:grid;gap:17px;max-width:480px;padding-top:18px}
+#penny-proposal label{display:grid;gap:6px;font-weight:500}
+#penny-proposal input,#penny-proposal select{padding:10px 12px;min-height:44px;border:1px solid var(--pt-line);background:var(--pt-surface);color:var(--pt-ink);border-radius:4px;width:100%;min-width:0}
+#penny-proposal .pt-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#penny-proposal .pt-form-actions{display:flex;gap:10px;flex-wrap:wrap}
+#penny-proposal .pt-history{margin-top:30px;padding-top:23px;border-top:1px solid var(--pt-line)}
+#penny-proposal .pt-filters{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;margin:21px 0}
+#penny-proposal .pt-ledger-head,#penny-proposal .pt-entry{display:grid;grid-template-columns:minmax(0,1fr) 110px 90px 50px;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--pt-line)}
+#penny-proposal .pt-ledger-head{font-size:12px;color:var(--pt-muted)}
+#penny-proposal .pt-entry .pt-amount{text-align:right;font-weight:550}
+#penny-proposal .pt-entry button{padding:4px;min-height:36px;background:transparent;border:0;color:var(--pt-green)}
+#penny-proposal .pt-drawer{margin-top:22px;padding-top:22px;border-top:1px solid var(--pt-line)}
+#penny-proposal .pt-notice{color:var(--pt-green);padding-top:15px}
+#penny-proposal .pt-error{color:var(--pt-red)}
+@media(max-width:720px){#penny-proposal .pt-shell{grid-template-columns:1fr}#penny-proposal .pt-nav{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--pt-line);padding:10px 16px}#penny-proposal .pt-main{padding:24px 20px}#penny-proposal .pt-split{grid-template-columns:1fr}#penny-proposal .pt-top{padding:16px 20px}#penny-proposal .pt-ledger-head,#penny-proposal .pt-entry{grid-template-columns:minmax(0,1fr) 90px 40px}#penny-proposal .pt-date-col{display:none}#penny-proposal .pt-main{min-height:680px}}
+@media(max-width:420px){#penny-proposal .pt-nav button{padding:8px 9px}#penny-proposal .pt-nav svg{display:none}#penny-proposal .pt-fields,#penny-proposal .pt-filters{grid-template-columns:1fr}#penny-proposal .pt-balance{font-size:42px}#penny-proposal .pt-main{padding:22px 16px}#penny-proposal .pt-top{padding:15px 16px}}
+</style>
+<div id="penny-proposal" aria-label="PennyTracker proposed interface">
+  <div class="pt-top"><div class="pt-brand">PennyTracker<span style="color:var(--pt-green)">.</span></div><span class="pt-small">Design proposal · Sample data</span></div>
+  <div class="pt-shell">
+    <nav class="pt-nav" aria-label="Main navigation">
+      <button type="button" data-screen="dashboard" aria-current="page"><i data-lucide="layout-dashboard" aria-hidden="true"></i>Dashboard</button>
+      <button type="button" data-screen="allowance"><i data-lucide="wallet" aria-hidden="true"></i>Allowance</button>
+      <button type="button" data-screen="transactions"><i data-lucide="list" aria-hidden="true"></i>Transactions</button>
+    </nav>
+    <main class="pt-main">
+      <section data-view="dashboard" aria-label="Dashboard">
+        <div class="pt-heading"><div><h1>This week</h1><p class="pt-muted">December 7–13, 2026</p></div><button class="pt-primary" type="button" data-add>Add expense</button></div>
+        <div class="pt-hero"><p class="pt-muted">Left to spend</p><div class="pt-balance pt-money" data-balance>₱1,280.00</div><div class="pt-summary"><div><span class="pt-muted">Weekly allowance</span><strong class="pt-money" data-budget>₱2,000.00</strong></div><div><span class="pt-muted">Spent so far</span><strong class="pt-money" data-spent>₱720.00</strong></div></div><div class="pt-track" data-progress role="progressbar" aria-label="Weekly allowance spent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="36"><div class="pt-fill" data-fill></div></div><p class="pt-small" data-usage>36% of your allowance spent</p></div>
+        <section class="pt-chart-section" aria-labelledby="pt-chart-title"><div class="pt-chart-heading"><h2 id="pt-chart-title">Daily expenses</h2><span class="pt-small">December 7–13 · PHP</span></div><div class="pt-chart" id="pt-daily-chart" role="group" aria-label="Expenses by day, Monday to Sunday"></div><p class="pt-chart-detail" id="pt-chart-detail" aria-live="polite"></p></section>
+        <div class="pt-split"><section><div class="pt-section-head"><h2>Recent expenses</h2><button class="pt-text-action" type="button" data-go-transactions>See all</button></div><div data-recent></div></section><section><h2>Where it went</h2><div data-categories></div></section></div>
+      </section>
+      <section data-view="allowance" aria-label="Allowance" hidden>
+        <div class="pt-heading"><div><h1>Allowance</h1><p class="pt-muted">Your spending limit for the week.</p></div><span class="pt-pill">Active · Weekly</span></div>
+        <div class="pt-hero"><p class="pt-muted">Left this week</p><div class="pt-balance pt-money" data-balance>₱1,280.00</div><p class="pt-muted">Monday–Sunday · December 7–13</p><div class="pt-allowance-summary"><span>Spent <strong class="pt-money" data-spent>₱720.00</strong></span><span>Allowance <strong class="pt-money" data-budget>₱2,000.00</strong></span></div><div class="pt-track" data-progress role="progressbar" aria-label="Weekly allowance spent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="36"><div class="pt-fill" data-fill></div></div><div class="pt-section-head"><p class="pt-small" data-usage>36% of your allowance spent</p><span class="pt-small">Ends Sunday, Dec 13</span></div></div>
+        <h2 class="pt-settings-heading">Allowance settings</h2>
+        <form class="pt-form" id="pt-allowance-form"><div class="pt-fields"><label>Amount (₱)<input id="pt-budget-input" type="number" inputmode="decimal" min="0.01" step="0.01" value="2000" required></label><label>Period<select disabled aria-label="Period, weekly in this preview"><option>Weekly · Mon–Sun</option></select></label></div><label>Note <span class="pt-small">Optional</span><input maxlength="120" value="Allowance from parents"></label><p class="pt-small">Saving updates the allowance used on your dashboard.</p><div class="pt-form-actions"><button class="pt-primary" type="submit">Update allowance</button></div></form>
+        <div class="pt-history"><h2>Previous settings</h2><div class="pt-row"><div><p>₱1,500.00 / week</p><span class="pt-small">Replaced December 6</span></div><span class="pt-small">Previous</span></div></div>
+      </section>
+      <section data-view="transactions" aria-label="Transactions" hidden>
+        <div class="pt-heading"><div><h1>Transactions</h1><p class="pt-muted">Your recorded expenses.</p></div><button class="pt-primary" type="button" data-add>Add expense</button></div>
+        <div class="pt-filters"><label>Search<input id="pt-search" type="search" placeholder="Find an expense"></label><label>Category<select id="pt-category"><option value="all">All categories</option><option>Food</option><option>Transportation</option><option>School Supplies</option></select></label></div>
+        <p class="pt-small" id="pt-count"></p><div class="pt-ledger-head" aria-hidden="true"><span>Expense</span><span class="pt-date-col">Date</span><span style="text-align:right">Amount</span><span></span></div><div id="pt-entries" role="list"></div>
+      </section>
+      <section class="pt-drawer" id="pt-editor" aria-label="Expense form" hidden><h2 id="pt-editor-title">Add expense</h2><form class="pt-form" id="pt-expense-form"><label>Expense name<input id="pt-name" maxlength="80" placeholder="e.g. Lunch at the canteen" required></label><div class="pt-fields"><label>Amount (₱)<input id="pt-amount" type="number" inputmode="decimal" min="0.01" step="0.01" required></label><label>Category<select id="pt-expense-category"><option>Food</option><option>Transportation</option><option>School Supplies</option></select></label></div><div class="pt-form-actions"><button class="pt-primary" type="submit">Save expense</button><button type="button" id="pt-cancel">Cancel</button></div></form></section>
+      <p class="pt-notice" id="pt-status" role="status" aria-live="polite"></p>
+    </main>
+  </div>
+</div>
+<script>
+(()=>{
+const root=document.getElementById('penny-proposal');
+const find=s=>root.querySelector(s), all=s=>root.querySelectorAll(s);
+let budget=2000,editing=null,selectedDay=1;
+let expenses=[{name:'Lunch at the canteen',category:'Food',amount:120,date:'Dec 8'},{name:'Jeepney fare',category:'Transportation',amount:30,date:'Dec 8'},{name:'Printing & binding',category:'School Supplies',amount:150,date:'Dec 7'},{name:'Groceries',category:'Food',amount:420,date:'Dec 7'}];
+const peso=n=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(n);
+function dailyTotals(items){return Array.from({length:7},(_,day)=>items.filter(item=>item.date===`Dec ${day+7}`).reduce((sum,item)=>sum+item.amount,0));}
+function renderDailyChart(){
+const totals=dailyTotals(expenses),maximum=Math.max(1,...totals),days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const chart=find('#pt-daily-chart');chart.replaceChildren();
+totals.forEach((amount,index)=>{const future=index>1,day=textElement('button','','pt-day');day.type='button';day.disabled=future;day.setAttribute('aria-label',`${days[index]}, December ${index+7}: ${future?'upcoming':peso(amount)+' spent'}`);if(!future)day.setAttribute('aria-pressed',String(index===selectedDay));const slot=textElement('span','','pt-bar-slot'),bar=textElement('span','','pt-day-bar');bar.style.height=(amount/maximum*100)+'%';slot.append(bar);day.append(textElement('span',future?'—':amount.toLocaleString('en-PH',{maximumFractionDigits:2}),'pt-day-value'),slot,textElement('span',days[index],'pt-day-label'));day.addEventListener('click',()=>{selectedDay=index;renderDailyChart();});chart.append(day);});
+const count=expenses.filter(item=>item.date===`Dec ${selectedDay+7}`).length;
+find('#pt-chart-detail').textContent=`${days[selectedDay]}, Dec ${selectedDay+7} · ${count} ${count===1?'expense':'expenses'} · ${peso(totals[selectedDay])}`;
+}
+function textElement(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;}
+function screen(name){all('[data-view]').forEach(el=>el.hidden=el.dataset.view!==name);all('[data-screen]').forEach(el=>{if(el.dataset.screen===name)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});find('#pt-editor').hidden=true;find('#pt-status').textContent='';}
+function render(){
+const spent=expenses.reduce((sum,e)=>sum+e.amount,0);
+all('[data-balance]').forEach(el=>{el.textContent=peso(budget-spent);el.classList.toggle('pt-error',spent>budget);});all('[data-budget]').forEach(el=>el.textContent=peso(budget));all('[data-spent]').forEach(el=>el.textContent=peso(spent));
+const used=Math.min(100,spent/budget*100),usage=spent>budget?`${peso(spent-budget)} over your allowance`:`${Math.round(spent/budget*100)}% of your allowance spent`;
+all('[data-fill]').forEach(el=>{el.style.width=used+'%';el.style.background=spent>budget?'var(--pt-red)':'var(--pt-green)';});all('[data-progress]').forEach(el=>{el.setAttribute('aria-valuenow',String(used));el.setAttribute('aria-valuetext',`${peso(spent)} spent of ${peso(budget)} allowance`);});all('[data-usage]').forEach(el=>{el.textContent=usage;el.classList.toggle('pt-error',spent>budget);});renderDailyChart();
+const recent=find('[data-recent]');recent.replaceChildren();expenses.slice(0,3).forEach(e=>{const row=textElement('div','','pt-row');const left=textElement('div','');left.append(textElement('p',e.name),textElement('span',`${e.category} · ${e.date}`,'pt-small'));row.append(left,textElement('span',peso(e.amount),'pt-money'));recent.append(row);});
+const categories=find('[data-categories]');categories.replaceChildren();const sums={};expenses.forEach(e=>sums[e.category]=(sums[e.category]||0)+e.amount);Object.entries(sums).sort((a,b)=>b[1]-a[1]).forEach(([name,amount])=>{const row=textElement('div','','pt-category'),bar=textElement('div','','pt-category-bar'),fill=document.createElement('span');fill.style.width=(spent?amount/spent*100:0)+'%';bar.append(fill);row.append(textElement('span',name),textElement('span',peso(amount),'pt-money'),bar);categories.append(row);});
+const query=find('#pt-search').value.toLowerCase(),category=find('#pt-category').value;const filtered=expenses.filter(e=>e.name.toLowerCase().includes(query)&&(category==='all'||category===e.category));find('#pt-count').textContent=`${filtered.length} expenses · ${peso(filtered.reduce((s,e)=>s+e.amount,0))} total`;
+const list=find('#pt-entries');list.replaceChildren();filtered.forEach(e=>{const row=textElement('div','','pt-entry');row.setAttribute('role','listitem');const name=textElement('div','');name.append(textElement('p',e.name),textElement('span',e.category,'pt-small'));const edit=textElement('button','Edit');edit.type='button';edit.setAttribute('aria-label','Edit '+e.name);edit.addEventListener('click',()=>openEditor(e));row.append(name,textElement('span',e.date,'pt-date-col pt-small'),textElement('span',peso(e.amount),'pt-amount pt-money'),edit);list.append(row);});if(!filtered.length)list.append(textElement('p','No matching expenses.','pt-muted'));
+}
+function openEditor(expense){editing=expense||null;find('#pt-editor').hidden=false;find('#pt-editor-title').textContent=expense?'Edit expense':'Add expense';find('#pt-name').value=expense?expense.name:'';find('#pt-amount').value=expense?expense.amount:'';find('#pt-expense-category').value=expense?expense.category:'Food';find('#pt-name').focus();}
+all('[data-screen]').forEach(button=>button.addEventListener('click',()=>screen(button.dataset.screen)));all('[data-add]').forEach(button=>button.addEventListener('click',()=>openEditor()));find('[data-go-transactions]').addEventListener('click',()=>screen('transactions'));find('#pt-cancel').addEventListener('click',()=>find('#pt-editor').hidden=true);
+find('#pt-search').addEventListener('input',render);find('#pt-category').addEventListener('change',render);
+find('#pt-allowance-form').addEventListener('submit',event=>{event.preventDefault();budget=Number(find('#pt-budget-input').value);render();find('#pt-status').textContent='Weekly allowance updated in this preview.';});
+find('#pt-expense-form').addEventListener('submit',event=>{event.preventDefault();const values={name:find('#pt-name').value.trim(),amount:Number(find('#pt-amount').value),category:find('#pt-expense-category').value};if(!values.name)return;if(editing)Object.assign(editing,values);else expenses.unshift({...values,date:'Dec 8'});find('#pt-editor').hidden=true;render();find('#pt-status').textContent='Expense saved in this preview.';});
+render();
+if(globalThis.Tweak){const design={spacing:30};const tweak=new Tweak({container:root,onChange:()=>find('.pt-main').style.padding=design.spacing+'px'});tweak.addSlider(design,'spacing',{label:'Content spacing',min:16,max:40,unit:'px'});}
+})();
+</script>
