@@ -21,17 +21,25 @@ test("sign-in return paths preserve tracker links and reject open redirects", ()
   for (const path of [null, "https://evil.example", "//evil.example", "javascript:alert(1)", "login.html", "../index.html", "index.html\n", "index.html\\evil"]) assert.equal(safeReturnPath(path), "index.html");
 });
 
-test("local Firestore policy uses the same account list and checks provider and verification", () => {
+test("Firestore policy scopes every financial path to the signed-in uid", () => {
   const rules = fs.readFileSync(new URL("../firestore.rules", import.meta.url), "utf8");
   const emails = [...rules.matchAll(/'([^']+@[^']+)'/g)].map(match => match[1]);
   assert.deepEqual(emails.sort(), [...ALLOWED_EMAILS].sort());
   assert.match(rules, /request\.auth != null/);
   assert.match(rules, /email_verified == true/);
   assert.match(rules, /sign_in_provider == 'google\.com'/);
-  assert.equal((rules.match(/allow (?:read, delete|create|update): if approvedGoogleAccount\(\)/g) || []).length, 6);
-  assert.equal((rules.match(/validExpense\(request.resource.data\)/g) || []).length, 2);
-  assert.equal((rules.match(/validAllowance\(request.resource.data\)/g) || []).length, 2);
-  assert.equal((rules.match(/updatedAt == request.time/g) || []).length, 2);
+  assert.match(rules, /request\.auth\.uid == uid/);
+  assert.match(rules, /match \/users\/\{uid\}\/expenses\/\{expenseId\}/);
+  assert.match(rules, /match \/users\/\{uid\}\/allowances\/\{allowanceId\}/);
+  assert.equal((rules.match(/allow get, list: if ownsAccount\(uid\)/g) || []).length, 2);
+  assert.equal((rules.match(/allow create: if ownsAccount\(uid\)/g) || []).length, 2);
+  assert.equal((rules.match(/allow update: if ownsAccount\(uid\)/g) || []).length, 2);
+  assert.equal((rules.match(/allow delete: if ownsAccount\(uid\)/g) || []).length, 2);
+  assert.equal((rules.match(/ownedBy\(request\.resource\.data, uid\)/g) || []).length, 2);
+  assert.equal((rules.match(/ownedBy\(resource\.data, uid\)/g) || []).length, 4);
+  assert.match(rules, /match \/expenses\/\{expenseId\} \{\s*allow read, write: if false;/);
+  assert.match(rules, /match \/allowances\/\{allowanceId\} \{\s*allow read, write: if false;/);
+  assert.doesNotMatch(rules, /allow (?:read|write)[^:]*: if (?:true|approvedGoogleAccount\(\))/);
 });
 
 test("every tracker page boots behind the authentication gate", () => {

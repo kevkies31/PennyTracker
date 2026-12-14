@@ -53,10 +53,19 @@ export async function bootProtectedPage(init) {
     stopWaiting();
     waitTimer = setTimeout(() => { loading.hidden = false; }, 500);
   };
-  window.addEventListener("pagehide", () => { stopWaiting(); hidePage(); });
+  let startedUid = null;
+  let stopListeners = null;
+  const stopStarted = () => {
+    if (typeof stopListeners === "function") {
+      try { stopListeners(); } catch (error) { console.error("Failed to stop account data listeners:", error); }
+    }
+    stopListeners = null;
+    startedUid = null;
+  };
+  window.addEventListener("pagehide", () => { stopStarted(); stopWaiting(); hidePage(); });
   window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
-  let started = false;
   const fail = () => {
+    stopStarted();
     stopWaiting();
     hidePage();
     loading.hidden = false;
@@ -73,20 +82,34 @@ export async function bootProtectedPage(init) {
   onIdTokenChanged(auth, async user => {
     hidePage();
     startWaiting();
-    if (!user) { stopWaiting(); location.replace(loginUrl()); return; }
+    if (!user) {
+      stopStarted();
+      stopWaiting();
+      location.replace(loginUrl());
+      return;
+    }
     try {
       const token = await getIdTokenResult(user);
       if (auth.currentUser?.uid !== user.uid) return;
       if (!isApprovedAccount(token.claims)) {
+        stopStarted();
         stopWaiting();
         hidePage();
         location.replace(loginUrl("denied"));
         return;
       }
-      if (!started) {
-        started = true;
+      if (startedUid && startedUid !== user.uid) {
+        // Never reuse another account's loaded financial state.
+        stopStarted();
+        stopWaiting();
+        location.reload();
+        return;
+      }
+      if (startedUid !== user.uid) {
         showAccount(user);
-        init();
+        const cleanup = init(user);
+        stopListeners = typeof cleanup === "function" ? cleanup : null;
+        startedUid = user.uid;
       }
       stopWaiting();
       document.documentElement.removeAttribute("data-auth-pending");

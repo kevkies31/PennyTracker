@@ -12,6 +12,7 @@ function guard() {
   let callback, boots = 0;
   const state = { currentUser: null };
   const redirects = [];
+  const reloads = [];
   const timers = new Map();
   let timerId = 0;
   const context = vm.createContext({ auth: state, isApprovedAccount, safeReturnPath, URLSearchParams,
@@ -19,7 +20,8 @@ function guard() {
     clearTimeout: id => timers.delete(id),
     console: { error() {} },
     window: { addEventListener() {} },
-    location: { pathname: "/allowance.html", search: "?edit=active", hash: "#allowance-form", replace: value => redirects.push(value) },
+    location: { pathname: "/allowance.html", search: "?edit=active", hash: "#allowance-form",
+      replace: value => redirects.push(value), reload: () => reloads.push(true) },
     document: { documentElement: { setAttribute: name => attrs.add(name), removeAttribute: name => attrs.delete(name) },
       getElementById: node, querySelector: node, createElement: element },
     onIdTokenChanged: (_auth, listener) => { callback = listener; },
@@ -29,9 +31,9 @@ function guard() {
   const source = fs.readFileSync(new URL("../js/auth.js", import.meta.url), "utf8")
     .replace(/^import[\s\S]*?from "[^"]+";\r?\n/gm, "").replace(/^export /gm, "");
   vm.runInContext(source + "\nglobalThis.boot = bootProtectedPage;", context);
-  return { attrs, nodes, state, redirects, get boots() { return boots; },
+  return { attrs, nodes, state, redirects, reloads, get boots() { return boots; },
     showSlowCheck: () => { for (const callback of timers.values()) callback(); timers.clear(); },
-    start: () => context.boot(() => boots++),
+    start: (init = () => boots++) => context.boot(init),
     change: async user => { state.currentUser = user; await callback(user); }
   };
 }
@@ -81,4 +83,33 @@ test("unapproved users and failed token verification never initialize a tracker 
   assert.equal(offline.boots, 0);
   assert.equal(offline.attrs.has("data-auth-pending"), true);
   assert.equal(offline.nodes.get("auth-loading").children.length, 2);
+});
+
+test("account data starts with the authenticated uid and stops on sign-out", async () => {
+  const app = guard();
+  const uids = [];
+  let cleanups = 0;
+  await app.start(account => {
+    uids.push(account.uid);
+    return () => { cleanups++; };
+  });
+  await app.change(user());
+  await app.change(user());
+  assert.deepEqual(uids, ["mandeelegasann@gmail.com"]);
+  assert.equal(cleanups, 0);
+  await app.change(null);
+  assert.equal(cleanups, 1);
+  assert.equal(app.attrs.has("data-auth-pending"), true);
+  assert.match(app.redirects[0], /^login\.html\?next=/);
+});
+
+test("switching to another account reloads instead of reusing loaded financial state", async () => {
+  const app = guard();
+  let cleanups = 0;
+  await app.start(() => () => { cleanups++; });
+  await app.change(user());
+  await app.change(user("sungjinwoo095@gmail.com"));
+  assert.equal(cleanups, 1);
+  assert.equal(app.reloads.length, 1);
+  assert.equal(app.attrs.has("data-auth-pending"), true);
 });

@@ -1,4 +1,5 @@
 import { bootProtectedPage } from "./auth.js";
+import { allowancesPath, expensesPath } from "./account-data.js";
 import { renderBudgetSummary } from "./planning.js";
 import { renderShortcuts } from "./shortcuts.js";
 import { db, isFirebaseConfigured } from "./firebase-config.js";
@@ -563,17 +564,17 @@ function renderDashboard() {
   renderRecentTransactions(state.expenses);
 }
 
-function subscribeToFirestore() {
+function subscribeToFirestore(uid) {
   if (!isFirebaseConfigured || !db) {
     state.allowancesLoaded = true;
     state.expensesLoaded = true;
     renderDashboard();
-    return;
+    return () => {};
   }
 
-  // Real-time listener for allowances collection
-  onSnapshot(
-    collection(db, "allowances"),
+  // Real-time listener for the signed-in account's allowances.
+  const stopAllowances = onSnapshot(
+    collection(db, ...allowancesPath(uid)),
     (snapshot) => {
       const allowances = snapshot.docs.map((doc) => ({
         id: doc.id,
@@ -586,16 +587,16 @@ function subscribeToFirestore() {
       renderDashboard();
     },
     (error) => {
-      console.error("Error listening to allowances collection:", error);
+      console.error("Error listening to allowance records:", error);
       state.allowancesLoaded = true;
       state.error = "Unable to load allowance data from Firestore. Check your Firebase rules and connection.";
       renderDashboard();
     }
   );
 
-  // Real-time listener for expenses collection
-  onSnapshot(
-    collection(db, "expenses"),
+  // Real-time listener for the signed-in account's expenses.
+  const stopExpenses = onSnapshot(
+    collection(db, ...expensesPath(uid)),
     (snapshot) => {
       state.expenses = snapshot.docs.map((doc) => ({
         id: doc.id,
@@ -607,18 +608,30 @@ function subscribeToFirestore() {
       renderDashboard();
     },
     (error) => {
-      console.error("Error listening to expenses collection:", error);
+      console.error("Error listening to expense records:", error);
       state.expensesLoaded = true;
       state.error = "Unable to load expense records from Firestore. Check your Firebase rules and connection.";
       renderDashboard();
     }
   );
+
+  return () => {
+    stopAllowances();
+    stopExpenses();
+  };
 }
 
-function initDashboard() {
+function initDashboard(user) {
+  Object.assign(state, {
+    allowance: null,
+    expenses: [],
+    allowancesLoaded: false,
+    expensesLoaded: false,
+    error: null
+  });
   initSidebar();
   renderCurrentDate();
-  subscribeToFirestore();
+  return subscribeToFirestore(user.uid);
 }
 
 bootProtectedPage(initDashboard);

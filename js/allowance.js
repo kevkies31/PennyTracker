@@ -1,4 +1,5 @@
 import { bootProtectedPage } from "./auth.js";
+import { allowancePath, allowancesPath, expensesPath } from "./account-data.js";
 import { renderBudgetSummary } from "./planning.js";
 import { initAllowanceNavigation, selectAllowanceSection } from "./allowance-navigation.js";
 import { initAllowancePlanning, renderAllowancePlanning } from "./allowance-planning.js";
@@ -17,6 +18,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const state = {
+  uid: null,
   allowances: [],
   expenses: [],
   allowancesLoaded: false,
@@ -302,7 +304,7 @@ function renderHistory(activeAllowance) {
       use.addEventListener("click", async () => {
         use.disabled = true;
         try {
-          await updateDoc(doc(db, "allowances", allowance.id), { activatedAt: serverTimestamp(), updatedAt: serverTimestamp() });
+          await updateDoc(doc(db, ...allowancePath(state.uid, allowance.id)), { activatedAt: serverTimestamp(), updatedAt: serverTimestamp() });
           showBanner("Active allowance changed.", "success");
         } catch (error) {
           console.error("Unable to activate allowance:", error);
@@ -422,10 +424,11 @@ async function handleFormSubmit(event) {
 
   try {
     if (isEditing) {
-      const reference = doc(db, "allowances", state.editingId);
+      const reference = doc(db, ...allowancePath(state.uid, state.editingId));
       await runTransaction(db, async transaction => {
         const snapshot = await transaction.get(reference);
         if (!snapshot.exists()) throw new Error("Allowance no longer exists.");
+        if (snapshot.data().ownerUid !== state.uid) throw new Error("This allowance does not belong to your account.");
         transaction.update(reference, {
           amount, period, notes, nextAllowanceDate,
           activatedAt: activationTime(snapshot.data()) || new Date(0),
@@ -437,7 +440,8 @@ async function handleFormSubmit(event) {
         "success"
       );
     } else {
-      await addDoc(collection(db, "allowances"), {
+      await addDoc(collection(db, ...allowancesPath(state.uid)), {
+        ownerUid: state.uid,
         amount,
         period,
         notes,
@@ -471,11 +475,12 @@ async function handleFormSubmit(event) {
 }
 
 async function updateTopUps(allowanceId, update) {
-  const reference = doc(db, "allowances", allowanceId);
+  const reference = doc(db, ...allowancePath(state.uid, allowanceId));
   await runTransaction(db, async transaction => {
     const snapshot = await transaction.get(reference);
     if (!snapshot.exists()) throw new Error("This allowance no longer exists. Choose another allowance.");
     const allowance = snapshot.data();
+    if (allowance.ownerUid !== state.uid) throw new Error("This allowance does not belong to your account.");
     transaction.update(reference, {
       topUps: update(allowance),
       activatedAt: activationTime(allowance) || new Date(0),
@@ -585,7 +590,12 @@ function closeDeleteModal() {
 }
 
 async function handleDeleteConfirm() {
-  if (!state.deletingId || !db) return;
+  if (!state.deletingId || !state.uid || !db) return;
+  if (!state.allowances.some(allowance => allowance.id === state.deletingId)) {
+    closeDeleteModal();
+    showBanner("This allowance is not part of your account.", "error");
+    return;
+  }
 
   deleteConfirmBtnEl.disabled = true;
   deleteConfirmBtnEl.textContent = "Deleting...";
@@ -595,7 +605,7 @@ async function handleDeleteConfirm() {
       const topUpId = state.deletingTopUpId;
       await updateTopUps(state.deletingId, allowance => (allowance.topUps || []).filter(item => item.id !== topUpId));
     } else {
-      await deleteDoc(doc(db, "allowances", state.deletingId));
+      await deleteDoc(doc(db, ...allowancePath(state.uid, state.deletingId)));
     }
     if (!state.deletingTopUpId && state.editingId === state.deletingId) {
       resetForm();
@@ -621,16 +631,16 @@ async function handleDeleteConfirm() {
 // Firestore Subscriptions
 // ==========================================================================
 
-function subscribeToFirestore() {
+function subscribeToFirestore(uid) {
   if (!isFirebaseConfigured || !db) {
     state.allowancesLoaded = true;
     state.expensesLoaded = true;
     renderAllowancePage();
-    return;
+    return () => {};
   }
 
-  onSnapshot(
-    collection(db, "allowances"),
+  const stopAllowances = onSnapshot(
+    collection(db, ...allowancesPath(uid)),
     (snapshot) => {
       state.allowances = snapshot.docs.map((item) => ({
         id: item.id,
@@ -641,7 +651,7 @@ function subscribeToFirestore() {
       renderAllowancePage();
     },
     (error) => {
-      console.error("Error listening to allowances collection:", error);
+      console.error("Error listening to allowance records:", error);
       state.allowancesLoaded = true;
       state.allowancesError =
         "Unable to load allowances from Firestore. Check your Firebase rules and connection.";
@@ -649,8 +659,8 @@ function subscribeToFirestore() {
     }
   );
 
-  onSnapshot(
-    collection(db, "expenses"),
+  const stopExpenses = onSnapshot(
+    collection(db, ...expensesPath(uid)),
     (snapshot) => {
       state.expenses = snapshot.docs.map((item) => ({
         id: item.id,
@@ -661,20 +671,37 @@ function subscribeToFirestore() {
       renderAllowancePage();
     },
     (error) => {
-      console.error("Error listening to expenses collection:", error);
+      console.error("Error listening to expense records:", error);
       state.expensesLoaded = true;
       state.expensesError =
         "Unable to load expense records from Firestore. Check your Firebase rules and connection.";
       renderAllowancePage();
     }
   );
+
+  return () => {
+    stopAllowances();
+    stopExpenses();
+  };
 }
 
-function initAllowancePage() {
+function initAllowancePage(user) {
+  Object.assign(state, {
+    uid: user.uid,
+    allowances: [],
+    expenses: [],
+    allowancesLoaded: false,
+    expensesLoaded: false,
+    allowancesError: null,
+    expensesError: null,
+    editingId: null,
+    deletingId: null,
+    deletingTopUpId: null
+  });
   initAllowanceNavigation();
   initSidebar();
   renderCurrentDate();
-  initAllowancePlanning(() => ({ allowance: getActiveAllowance(), expenses: state.expenses }), formatPeso);
+  initAllowancePlanning(() => ({ allowance: getActiveAllowance(), expenses: state.expenses }), formatPeso, () => state.uid);
 
   formEl.addEventListener("submit", handleFormSubmit);
   topUpFormEl.addEventListener("submit", handleTopUpSubmit);
@@ -697,7 +724,7 @@ function initAllowancePage() {
     if (event.target === deleteModalEl) closeDeleteModal();
   });
 
-  subscribeToFirestore();
+  return subscribeToFirestore(state.uid);
 }
 
 bootProtectedPage(initAllowancePage);

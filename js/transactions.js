@@ -1,4 +1,5 @@
 import { bootProtectedPage } from "./auth.js";
+import { expensePath, expensesPath } from "./account-data.js";
 import { db, isFirebaseConfigured } from "./firebase-config.js";
 import {
   collection,
@@ -27,6 +28,7 @@ const CATEGORY_COLORS = {
 };
 
 const state = {
+  uid: null,
   expenses: [],
   loaded: false,
   error: null,
@@ -576,7 +578,12 @@ function closeEditModal() {
 
 async function handleEditSubmit(event) {
   event.preventDefault();
-  if (!state.editingId || !db) return;
+  if (!state.editingId || !state.uid || !db) return;
+  if (!state.expenses.some(expense => expense.id === state.editingId)) {
+    editErrorBannerEl.textContent = "This expense is not part of your account.";
+    editErrorBannerEl.hidden = false;
+    return;
+  }
 
   editErrorBannerEl.hidden = true;
   const name = editNameEl.value.trim();
@@ -620,7 +627,7 @@ async function handleEditSubmit(event) {
   editSaveBtnEl.textContent = "Saving...";
 
   try {
-    await updateDoc(doc(db, "expenses", state.editingId), {
+    await updateDoc(doc(db, ...expensePath(state.uid, state.editingId)), {
       name,
       amount,
       category,
@@ -661,13 +668,18 @@ function closeDeleteModal() {
 }
 
 async function handleDeleteConfirm() {
-  if (!state.deletingId || !db) return;
+  if (!state.deletingId || !state.uid || !db) return;
+  if (!state.expenses.some(expense => expense.id === state.deletingId)) {
+    closeDeleteModal();
+    showBanner("This expense is not part of your account.", "error");
+    return;
+  }
 
   deleteConfirmBtnEl.disabled = true;
   deleteConfirmBtnEl.textContent = "Deleting...";
 
   try {
-    await deleteDoc(doc(db, "expenses", state.deletingId));
+    await deleteDoc(doc(db, ...expensePath(state.uid, state.deletingId)));
     closeDeleteModal();
     showBanner("Expense deleted.", "success");
   } catch (error) {
@@ -685,15 +697,15 @@ async function handleDeleteConfirm() {
   }
 }
 
-function subscribeToExpenses() {
+function subscribeToExpenses(uid) {
   if (!isFirebaseConfigured || !db) {
     state.loaded = true;
     renderTransactions();
-    return;
+    return () => {};
   }
 
-  onSnapshot(
-    collection(db, "expenses"),
+  return onSnapshot(
+    collection(db, ...expensesPath(uid)),
     (snapshot) => {
       state.expenses = snapshot.docs.map((item) => ({
         id: item.id,
@@ -705,7 +717,7 @@ function subscribeToExpenses() {
       renderTransactions();
     },
     (error) => {
-      console.error("Error listening to expenses collection:", error);
+      console.error("Error listening to expense records:", error);
       state.loaded = true;
       state.error =
         "Unable to load expenses from Firestore. Check your Firebase rules and connection.";
@@ -714,7 +726,15 @@ function subscribeToExpenses() {
   );
 }
 
-function initTransactionsPage() {
+function initTransactionsPage(user) {
+  Object.assign(state, {
+    uid: user.uid,
+    expenses: [],
+    loaded: false,
+    error: null,
+    editingId: null,
+    deletingId: null
+  });
   initSidebar();
   renderCurrentDate();
 
@@ -738,7 +758,7 @@ function initTransactionsPage() {
     if (event.target === deleteModalEl) closeDeleteModal();
   });
 
-  subscribeToExpenses();
+  return subscribeToExpenses(state.uid);
 }
 
 bootProtectedPage(initTransactionsPage);

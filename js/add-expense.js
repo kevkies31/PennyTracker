@@ -1,4 +1,5 @@
 import { bootProtectedPage } from "./auth.js";
+import { allowancePath, expensesPath } from "./account-data.js";
 import { db, isFirebaseConfigured } from "./firebase-config.js";
 import { moneyCents } from "./planning.js";
 import { dateInputValue, parseLocalDate, activationTime } from "./finance-ui.js";
@@ -26,6 +27,7 @@ const notesInputEl = document.getElementById("expense-notes");
 const submitBtnEl = document.getElementById("submit-btn");
 const schoolCostEl = document.getElementById("expense-school-cost");
 let reservePayment = null;
+let currentUid = null;
 let submitting = false;
 let draftBlocked = false;
 
@@ -126,6 +128,7 @@ function setSubmitting(isSubmitting) {
 async function handleFormSubmit(event) {
   event.preventDefault();
   if (submitting) return;
+  if (!currentUid) { showBanner("Sign in again before saving expenses.", "error"); return; }
   if (draftBlocked) { showBanner("This reserved payment is unavailable. Reload or open Add Expense without a reserve.", "error"); return; }
   hideBanner();
 
@@ -175,20 +178,22 @@ async function handleFormSubmit(event) {
   setSubmitting(true);
 
   try {
-    const expense = { name, amount, category, date, notes, schoolCost: schoolCostEl.value, createdAt: serverTimestamp() };
+    const expense = { name, amount, category, date, notes, schoolCost: schoolCostEl.value, ownerUid: currentUid, createdAt: serverTimestamp() };
     if (reservePayment) {
-      const reference = doc(db, "allowances", reservePayment.allowanceId);
-      const expenseRef = doc(collection(db, "expenses"));
+      const uid = currentUid;
+      const reference = doc(db, ...allowancePath(uid, reservePayment.allowanceId));
+      const expenseRef = doc(collection(db, ...expensesPath(uid)));
       await runTransaction(db, async transaction => {
         const snapshot = await transaction.get(reference);
         if (!snapshot.exists()) throw new Error("This allowance no longer exists.");
         const allowance = snapshot.data();
+        if (allowance.ownerUid !== uid) throw new Error("This allowance does not belong to your account.");
         if (!(allowance.reserves || []).some(item => item.id === reservePayment.reserveId)) throw new Error("This reserve was already paid or released. Reload before recording another payment.");
         transaction.set(expenseRef, { ...expense, reserveId: reservePayment.reserveId });
         transaction.update(reference, { reserves: allowance.reserves.filter(item => item.id !== reservePayment.reserveId), activatedAt: activationTime(allowance) || new Date(0), updatedAt: serverTimestamp() });
       });
     } else {
-      await addDoc(collection(db, "expenses"), expense);
+      await addDoc(collection(db, ...expensesPath(currentUid)), expense);
     }
     let shortcutWarning = "";
     if (document.getElementById("save-shortcut").checked) {
@@ -218,7 +223,10 @@ async function handleFormSubmit(event) {
   }
 }
 
-function initAddExpensePage() {
+function initAddExpensePage(user) {
+  currentUid = user.uid;
+  reservePayment = null;
+  draftBlocked = false;
   initSidebar();
   renderCurrentDate();
   renderShortcuts(document.getElementById("expense-shortcuts"), formatPeso);
@@ -265,9 +273,10 @@ async function loadExpenseDraft() {
     draftBlocked = true;
     submitBtnEl.disabled = true;
     try {
-      if (!db) throw new Error("Connect your allowance data before recording this payment.");
-      const snapshot = await getDoc(doc(db, "allowances", params.get("allowance")));
-      const reserve = snapshot.exists() && (snapshot.data().reserves || []).find(item => item.id === params.get("reserve"));
+      if (!db || !currentUid) throw new Error("Connect your allowance data before recording this payment.");
+      const snapshot = await getDoc(doc(db, ...allowancePath(currentUid, params.get("allowance"))));
+      const reserve = snapshot.exists() && snapshot.data().ownerUid === currentUid
+        && (snapshot.data().reserves || []).find(item => item.id === params.get("reserve"));
       if (!reserve) throw new Error("This reserve was already paid or released.");
       reservePayment = { allowanceId: snapshot.id, reserveId: reserve.id };
       prefill(reserve.name, reserve.amount, "Others");

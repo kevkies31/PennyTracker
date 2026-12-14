@@ -1,18 +1,21 @@
 import { db } from "./firebase-config.js";
+import { allowancePath, expensesPath } from "./account-data.js";
 import { collection, doc, getDocs, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { activationTime, dateInputValue, allowancePeriodStart } from "./finance-ui.js";
 import { addReserve, makeCloseout, moneyCents, periodBounds, reservedEssentials } from "./planning.js";
 
-let readState, money, loadedPlanId = null, saving = false;
+let readState, money, readUid, loadedPlanId = null, saving = false;
 const el = id => document.getElementById(id);
 
 async function saveChange(change, allowanceId = readState().allowance?.id) {
-  if (!allowanceId || !db) throw new Error("Create an allowance first.");
-  const reference = doc(db, "allowances", allowanceId);
+  const uid = readUid ? readUid() : null;
+  if (!allowanceId || !uid || !db) throw new Error("Create an allowance first.");
+  const reference = doc(db, ...allowancePath(uid, allowanceId));
   await runTransaction(db, async transaction => {
     const snapshot = await transaction.get(reference);
     if (!snapshot.exists()) throw new Error("This allowance no longer exists.");
     const current = snapshot.data();
+    if (current.ownerUid !== uid) throw new Error("This allowance does not belong to your account.");
     transaction.update(reference, { ...change(current), activatedAt: activationTime(current) || new Date(0), updatedAt: serverTimestamp() });
   });
 }
@@ -48,9 +51,10 @@ function renderCloseoutPreview() {
   }
 }
 
-export function initAllowancePlanning(getState, formatMoney) {
+export function initAllowancePlanning(getState, formatMoney, getUid) {
   readState = getState;
   money = formatMoney;
+  readUid = getUid;
   el("reserve-form").addEventListener("submit", event => {
     event.preventDefault();
     const reserve = { id: crypto.randomUUID(), name: el("reserve-name").value.trim(),
@@ -78,7 +82,9 @@ export function initAllowancePlanning(getState, formatMoney) {
     const allowanceId = readState().allowance?.id;
     submit(event.currentTarget, async () => {
       moneyCents(amount);
-      const snapshot = await getDocs(collection(db, "expenses"));
+      const uid = readUid ? readUid() : null;
+      if (!uid) throw new Error("Sign in again before closing a period.");
+      const snapshot = await getDocs(collection(db, ...expensesPath(uid)));
       const expenses = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
       await saveChange(active => {
         const entry = makeCloseout({ ...active, amount }, expenses, value, action);

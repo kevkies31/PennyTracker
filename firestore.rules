@@ -13,6 +13,19 @@ service cloud.firestore {
         ];
     }
 
+    // The only way to reach financial data is under the signed-in uid.
+    // The uid comes from the verified Firebase session, never from a request
+    // field, URL, or client storage.
+    function ownsAccount(uid) {
+      return approvedGoogleAccount()
+        && request.auth.uid is string
+        && request.auth.uid == uid;
+    }
+
+    function ownedBy(data, uid) {
+      return data.ownerUid is string && data.ownerUid == uid;
+    }
+
     function isNonEmptyString(value, maxLength) {
       return value is string && value.size() > 0 && value.size() <= maxLength;
     }
@@ -50,25 +63,50 @@ service cloud.firestore {
         ));
     }
 
-    match /expenses/{expenseId} {
-      allow read, delete: if approvedGoogleAccount();
-      allow create: if approvedGoogleAccount()
+    match /users/{uid}/expenses/{expenseId} {
+      allow get, list: if ownsAccount(uid);
+      allow create: if ownsAccount(uid)
         && validExpense(request.resource.data)
+        && ownedBy(request.resource.data, uid)
         && request.resource.data.createdAt == request.time;
-      allow update: if approvedGoogleAccount()
+      allow update: if ownsAccount(uid)
+        && ownedBy(resource.data, uid)
         && validExpense(request.resource.data)
+        && request.resource.data.ownerUid == resource.data.ownerUid
         && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if ownsAccount(uid)
+        && ownedBy(resource.data, uid);
     }
-    match /allowances/{allowanceId} {
-      allow read, delete: if approvedGoogleAccount();
-      allow create: if approvedGoogleAccount()
+
+    match /users/{uid}/allowances/{allowanceId} {
+      allow get, list: if ownsAccount(uid);
+      allow create: if ownsAccount(uid)
         && validAllowance(request.resource.data)
+        && ownedBy(request.resource.data, uid)
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
-      allow update: if approvedGoogleAccount()
+      allow update: if ownsAccount(uid)
+        && ownedBy(resource.data, uid)
         && validAllowance(request.resource.data)
+        && request.resource.data.ownerUid == resource.data.ownerUid
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.updatedAt == request.time;
+      allow delete: if ownsAccount(uid)
+        && ownedBy(resource.data, uid);
+    }
+
+    // Legacy shared data stays in its original root collections. It is never
+    // granted to an account and must not be migrated or reassigned.
+    match /expenses/{expenseId} {
+      allow read, write: if false;
+    }
+    match /allowances/{allowanceId} {
+      allow read, write: if false;
+    }
+
+    // No other paths are readable or writable by the app.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
